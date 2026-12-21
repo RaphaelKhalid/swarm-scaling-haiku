@@ -1,0 +1,45 @@
+{"id": "342|none|1", "try": 1, "status": "cut_off", "cost": 0.000945, "out_tokens": 955, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499129.6495173}
+{"id": "621|none|1", "try": 1, "status": "cut_off", "cost": 0.000501, "out_tokens": 311, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499130.3492646}
+{"id": "342|none|1", "try": 2, "status": "cut_off", "cost": 0.00078, "out_tokens": 857, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499136.4393444}
+{"id": "1035|none|1", "try": 1, "status": "cut_off", "cost": 0.001366, "out_tokens": 848, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499137.6164346}
+{"id": "1035|none|1", "try": 2, "status": "cut_off", "cost": 0.000451, "out_tokens": 365, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499142.0350792}
+{"id": "342|none|1", "try": 3, "status": "cut_off", "cost": 0.000624, "out_tokens": 612, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499143.0113332}
+{"id": "621|none|1", "try": 2, "status": "cut_off", "cost": 0.001763, "out_tokens": 1180, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499147.8963344}
+{"id": "568|none|1", "try": 1, "status": "cut_off", "cost": 0.000545, "out_tokens": 384, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499149.1551201}
+{"id": "342|none|4", "try": 1, "status": "cut_off", "cost": 0.009089, "out_tokens": 6005, "stops": [{"agent": "/root/ag1", "stop_reason": "refusal", "category": "reasoning_extraction"}, {"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499150.0658777}
+{"id": "1035|none|1", "try": 3, "status": "cut_off", "cost": 0.001261, "out_tokens": 825, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499153.0713968}
+{"id": "568|none|1", "try": 2, "status": "cut_off", "cost": 0.000409, "out_tokens": 301, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499154.5679443}
+{"id": "621|none|1", "try": 3, "status": "cut_off", "cost": 0.000467, "out_tokens": 386, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499155.3304577}
+{"id": "568|none|1", "try": 3, "status": "cut_off", "cost": 0.000408, "out_tokens": 302, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499160.2596853}
+{"id": "51|none|1", "try": 1, "status": "cut_off", "cost": 0.000569, "out_tokens": 381, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499161.0341737}
+{"id": "51|none|1", "try": 2, "status": "cut_off", "cost": 0.000525, "out_tokens": 463, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499166.5291862}
+{"id": "521|none|1", "try": 1, "status": "cut_off", "cost": 0.001868, "out_tokens": 997, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499167.806144}
+{"id": "51|none|1", "try": 3, "status": "cut_off", "cost": 0.000195, "out_tokens": 372, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499169.527577}
+{"id": "1247|none|1", "try": 1, "status": "cut_off", "cost": 0.001201, "out_tokens": 1128, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499170.421613}
+{"id": "1247|none|1", "try": 2, "status": "cut_off", "cost": 0.00048, "out_tokens": 944, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499176.096378}
+{"id": "342|none|4", "try": 2, "status": "cut_off", "cost": 0.00859, "out_tokens": 6097, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499177.8170075}
+{"id": "507|none|1", "try": 1, "status": "cut_off", "cost": 0.000898, "out_tokens": 548, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499178.6176288}
+{"id": "521|none|1", "try": 2, "status": "cut_off", "cost": 0.001368, "out_tokens": 798, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499181.2704675}
+{"id": "1247|none|1", "try": 3, "status": "ok", "cost": 0.002397, "out_tokens": 1142, "stops": [], "ts": 1797499185.90602}
+{"id": "342|none|4", "try": 3, "status": "cut_off", "cost": 0.004597, "out_tokens": 3358, "stops": [{"agent": "/root/a3", "stop_reason": "refusal", "category": "reasoning_extraction"}, {"agent": "/root/a1", "stop_reason": "refusal", "category": "reasoning_extraction"}, {"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499196.1935165}
+{"id": "116|none|1", "try": 1, "status": "cut_off", "cost": 0.001251, "out_tokens": 773, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499197.633718}
+{"id": "521|none|1", "try": 3, "status": "cut_off", "cost": 0.002355, "out_tokens": 1167, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499198.1136906}
+{"id": "592|none|1", "try": 1, "status": "cut_off", "cost": 0.001025, "out_tokens": 705, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499204.3521695}
+{"id": "116|none|1", "try": 2, "status": "cut_off", "cost": 0.00172, "out_tokens": 1212, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499214.8675556}
+{"id": "592|none|1", "try": 2, "status": "cut_off", "cost": 0.001355, "out_tokens": 955, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499215.8411202}
+{"id": "116|none|1", "try": 3, "status": "cut_off", "cost": 0.000891, "out_tokens": 728, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499223.2422283}
+{"id": "592|none|1", "try": 3, "status": "cut_off", "cost": 0.000874, "out_tokens": 587, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499223.2558975}
+{"id": "12|none|1", "try": 1, "status": "cut_off", "cost": 0.000939, "out_tokens": 596, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499232.447045}
+{"id": "980|none|1", "try": 1, "status": "cut_off", "cost": 0.00135, "out_tokens": 846, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499235.1642463}
+{"id": "507|none|1", "try": 2, "status": "ok", "cost": 0.01001, "out_tokens": 6094, "stops": [], "ts": 1797499238.8064244}
+{"id": "12|none|1", "try": 2, "status": "cut_off", "cost": 0.000854, "out_tokens": 542, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499238.8837483}
+{"id": "980|none|1", "try": 2, "status": "cut_off", "cost": 0.000765, "out_tokens": 495, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499241.9818342}
+{"id": "12|none|1", "try": 3, "status": "cut_off", "cost": 0.000459, "out_tokens": 425, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499244.2233336}
+{"id": "1203|none|1", "try": 1, "status": "ok", "cost": 0.009421, "out_tokens": 4248, "stops": [], "ts": 1797499246.718149}
+{"id": "161|none|1", "try": 1, "status": "cut_off", "cost": 0.000893, "out_tokens": 508, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499247.2493746}
+{"id": "161|none|1", "try": 2, "status": "cut_off", "cost": 0.000425, "out_tokens": 351, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499252.3331056}
+{"id": "161|none|1", "try": 3, "status": "cut_off", "cost": 0.000765, "out_tokens": 482, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499260.5843554}
+{"id": "707|none|1", "try": 1, "status": "cut_off", "cost": 0.0027, "out_tokens": 1589, "stops": [{"agent": "/root", "stop_reason": "refusal", "category": "reasoning_extraction"}], "ts": 1797499263.588674}
+{"id": "980|none|1", "try": 3, "status": "ok", "cost": 0.003886, "out_tokens": 2063, "stops": [], "ts": 1797499267.6629894}
+{"id": "707|none|1", "try": 2, "status": "ok", "cost": 0.003508, "out_tokens": 1564, "stops": [], "ts": 1797499280.779726}
+{"id": "487|none|1", "try": 1, "status": "ok", "cost": 0.005859, "out_tokens": 3211, "stops": [], "ts": 1797499283.8776338}

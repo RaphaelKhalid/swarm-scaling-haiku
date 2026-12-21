@@ -1,0 +1,138 @@
+[
+ {
+  "id": "342|none|1",
+  "status": "cut_off",
+  "out_tokens": 710,
+  "turns": 2,
+  "cost": 0.000742,
+  "error": ""
+ },
+ {
+  "id": "1035|none|1",
+  "status": "cut_off",
+  "out_tokens": 1417,
+  "turns": 5,
+  "cost": 0.002009,
+  "error": ""
+ },
+ {
+  "id": "342|none|4",
+  "status": "cut_off",
+  "out_tokens": 7876,
+  "turns": 25,
+  "cost": 0.010978,
+  "error": ""
+ },
+ {
+  "id": "621|none|1",
+  "status": "cut_off",
+  "out_tokens": 806,
+  "turns": 3,
+  "cost": 0.001064,
+  "error": ""
+ },
+ {
+  "id": "568|none|1",
+  "status": "cut_off",
+  "out_tokens": 976,
+  "turns": 3,
+  "cost": 0.001121,
+  "error": ""
+ },
+ {
+  "id": "521|none|1",
+  "status": "cut_off",
+  "out_tokens": 2221,
+  "turns": 8,
+  "cost": 0.003638,
+  "error": ""
+ },
+ {
+  "id": "51|none|1",
+  "status": "cut_off",
+  "out_tokens": 939,
+  "turns": 3,
+  "cost": 0.001162,
+  "error": ""
+ },
+ {
+  "id": "1247|none|1",
+  "status": "cut_off",
+  "out_tokens": 1390,
+  "turns": 2,
+  "cost": 0.001037,
+  "error": ""
+ },
+ {
+  "id": "507|none|1",
+  "status": "cut_off",
+  "out_tokens": 929,
+  "turns": 4,
+  "cost": 0.001405,
+  "error": ""
+ },
+ {
+  "id": "116|none|1",
+  "status": "cut_off",
+  "out_tokens": 481,
+  "turns": 3,
+  "cost": 0.000876,
+  "error": ""
+ },
+ {
+  "id": "592|none|1",
+  "status": "cut_off",
+  "out_tokens": 1338,
+  "turns": 4,
+  "cost": 0.001688,
+  "error": ""
+ },
+ {
+  "id": "1203|none|1",
+  "status": "cut_off",
+  "out_tokens": 2825,
+  "turns": 12,
+  "cost": 0.005464,
+  "error": ""
+ },
+ {
+  "id": "980|none|1",
+  "status": "cut_off",
+  "out_tokens": 785,
+  "turns": 4,
+  "cost": 0.001319,
+  "error": ""
+ },
+ {
+  "id": "12|none|1",
+  "status": "cut_off",
+  "out_tokens": 530,
+  "turns": 3,
+  "cost": 0.00088,
+  "error": ""
+ },
+ {
+  "id": "161|none|1",
+  "status": "cut_off",
+  "out_tokens": 456,
+  "turns": 3,
+  "cost": 0.000845,
+  "error": ""
+ },
+ {
+  "id": "707|none|1",
+  "status": "cut_off",
+  "out_tokens": 753,
+  "turns": 3,
+  "cost": 0.001326,
+  "error": ""
+ },
+ {
+  "id": "487|none|1",
+  "status": "cut_off",
+  "out_tokens": 705,
+  "turns": 4,
+  "cost": 0.001261,
+  "error": ""
+ }
+]

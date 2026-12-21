@@ -1,0 +1,8 @@
+15:37:27 page ready at http://127.0.0.1:8767/  mode=live. Nothing runs until Start is pressed.
+15:37:36 run started (live), 830 questions available, cap 80.0 USD
+15:51:22 gate done: 0.407 USD per question for the whole grid, n fixed at 177 questions
+17:11:33 resumed 257 earlier answers, 16.00 USD already spent
+17:11:33 refit: 0.638 USD per question measured on 19 questions; n goes from 177 to 111
+17:11:33 page ready at http://127.0.0.1:8767/  mode=live. Nothing runs until Start is pressed.
+17:11:55 run started (live), 830 questions available, cap 80.0 USD
+01:18:22 run finished

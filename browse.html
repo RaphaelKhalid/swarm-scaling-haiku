@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swarm scaling on BrowseComp · live</title>
+<style>
+:root{
+  --bg:#FBF7EF; --ink:#1C1A17; --mute:#6E675C; --card:#FFFFFF; --line:#E7DFD0; --soft:#F3ECDF; --grid:#DAD3C6; --grid2:#EEE8DC;
+  --n1:#5AA5F8; --n4:#3E72C4; --n16:#1F3B73;
+  --e0:#8E7AD8; --e1:#4FB661; --e2:#DE5757; --e3:#F09A3E;
+  --save:#1E9E5A; --fumble:#D4145A; --kept:#2F63D8; --miss:#8A8478; --solo:#B89B3C;
+  --red:#E3172B; --red-d:#8E0B18;
+  --round: ui-rounded, "SF Pro Rounded", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0E0D0C; --ink:#F2EDE4; --mute:#A29A8C; --card:#191715; --line:#2D2925; --soft:#211E1B; --grid:#3A3530; --grid2:#25211E;
+    --n1:#8CC4FF; --n4:#5F92E6; --n16:#B9C8F2; --e0:#B4A4F5; --e1:#6FD582; --e2:#FF7E7E; --e3:#FFB866;
+    --save:#4FD08A; --fumble:#FF4F8B; --kept:#6E9BFF; --miss:#8A8478; --solo:#D9BC5C; }
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--round);display:grid;grid-template-columns:minmax(320px,400px) 1fr;overflow:hidden}
+button{font:inherit;color:inherit}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.01em}
+.mono{font-family:var(--mono)}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+aside{border-right:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;min-height:0;height:100vh}
+.side-head{padding:16px 16px 10px;border-bottom:1px solid var(--line)}
+.side-head h2{font-size:18px}
+.side-head p{margin:4px 0 10px;color:var(--mute);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;gap:6px;align-items:center;opacity:.55}
+.chip[aria-pressed=true]{opacity:1;border-color:var(--cc);background:color-mix(in srgb,var(--cc) 14%,transparent)}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--cc);display:inline-block}
+.chip b{font-family:var(--mono);font-weight:600;font-size:12px;color:var(--mute)}
+.follow{margin-top:10px;font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center}
+#flaglist{flex:0 0 auto;max-height:30vh;overflow:auto;border-bottom:1px solid var(--line)}
+.flag{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 16px;border:0;border-bottom:1px solid var(--line);background:transparent;cursor:pointer}
+.flag:hover{background:var(--soft)}
+.flag[aria-current=true]{background:color-mix(in srgb,var(--cc) 13%,transparent);box-shadow:inset 4px 0 0 var(--cc)}
+.flag .t{font-family:var(--mono);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flag .s{font-size:12px;color:var(--mute)}
+.flag.new{animation:flash 1.2s ease-out}
+@keyframes flash{from{background:color-mix(in srgb,var(--cc) 45%,transparent)}}
+.badge{display:inline-grid;place-items:center;min-width:30px;height:26px;padding:0 7px;border-radius:8px;background:var(--cc);color:#fff;font-weight:800;font-size:12.5px;white-space:nowrap}
+#reader{flex:1 1 auto;overflow:auto;padding:14px 16px 28px;min-height:0}
+#reader .empty{color:var(--mute);font-size:14px;padding:24px 4px}
+.r-title{display:flex;gap:10px;align-items:center;margin-bottom:4px}
+.r-title h3{font-size:17px}
+.r-meta{color:var(--mute);font-size:13px;margin-bottom:10px}
+.r-why{font-size:13.5px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--cc) 12%,transparent);border-left:4px solid var(--cc);margin-bottom:12px}
+.team{display:flex;flex-wrap:wrap;gap:5px}
+.team span{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:800;border:1.5px solid var(--line);color:var(--mute)}
+.team span.ok{background:var(--save);border-color:var(--save);color:#fff}
+.sect{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:800;margin:14px 0 6px}
+pre{margin:0;padding:10px 12px;background:var(--soft);border:1px solid var(--line);border-radius:10px;font:12.5px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word}
+.none{color:var(--mute);font-style:italic}
+main{overflow:auto;height:100vh;padding:18px 22px 60px;min-width:0}
+.top{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:14px}
+.top h1{font-size:26px}
+.pill{font-size:12px;font-weight:800;letter-spacing:.06em;padding:4px 10px;border-radius:999px;border:1.5px solid currentColor}
+.pill.live{color:var(--save)} .pill.sim{color:var(--e3)}
+.status{color:var(--mute);font-size:14px;flex:1 1 260px}
+.status b{color:var(--ink)}
+.meter{flex:0 1 240px;min-width:180px}
+.meter .bar{height:10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.meter .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--e1),var(--e3),var(--e2));transition:width .5s}
+.meter small{display:block;margin-top:3px;color:var(--mute);font-size:12.5px;text-align:right}
+.btn{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer}
+.banner{background:color-mix(in srgb,var(--e3) 16%,transparent);border:1.5px dashed var(--e3);border-radius:12px;padding:8px 12px;font-size:13.5px;margin-bottom:14px}
+.row2{display:grid;grid-template-columns:1fr 250px;gap:14px;align-items:stretch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0}
+.chart-head{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:2px}
+.chart-head h2{font-size:17px;margin-right:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{width:11px;height:11px;border-radius:50%;display:inline-block}
+#chart{width:100%;height:auto;display:block}
+#chart text{font:12px var(--round);fill:var(--mute)}
+#chart .ax{stroke:var(--ink);stroke-width:1.2}
+#chart .wm{font:900 60px var(--round);fill:var(--ink);opacity:.05;letter-spacing:.08em}
+.note{font-size:12.5px;color:var(--mute);margin-top:4px}
+#lam{display:flex;flex-direction:column;gap:6px}
+#lam .big{font:900 54px/1 var(--round);letter-spacing:-.02em}
+#lam .big small{font:700 15px var(--round);color:var(--mute);letter-spacing:0}
+#lam .ci{font-size:14px;color:var(--mute)}
+#lam table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+#lam td{padding:3px 0;border-top:1px solid var(--line)}
+#lam td:last-child{text-align:right;font-family:var(--mono)}
+#lam .state{font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.counts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}
+.count{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;display:flex;gap:8px;align-items:baseline}
+.count b{font:800 20px var(--round);color:var(--cc)}
+.count span{font-size:12.5px;color:var(--mute)}
+.feed-head{display:flex;align-items:baseline;gap:10px;margin:16px 0 8px}
+.feed-head h2{font-size:17px}
+.feed-head small{color:var(--mute)}
+#feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(226px,1fr));gap:12px}
+.ans{position:relative;background:var(--card);border:1px solid var(--line);padding:12px 12px 10px;cursor:pointer;text-align:left;transform:rotate(var(--tilt));border-top:5px solid hsl(var(--h) 80% 55%);box-shadow:0 1px 0 var(--line)}
+.ans:hover{transform:rotate(0) translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.12)}
+.ans .row{display:flex;gap:10px;align-items:center}
+.ans .stamp{width:44px;height:44px;flex:0 0 44px}
+.ans .lab{font-weight:800;font-size:14.5px}
+.ans .sub{font-size:12.5px;color:var(--mute)}
+.ans .fn{font-family:var(--mono);font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:6px}
+.ans.hot{border-color:var(--cc);box-shadow:0 0 0 2px color-mix(in srgb,var(--cc) 35%,transparent)}
+.r0{border-radius:6px}.r1{border-radius:18px}.r2{border-radius:18px 6px 18px 6px}.r3{border-radius:6px 18px 6px 18px}
+.a0{animation:a0 .5s cubic-bezier(.2,1.4,.4,1) both}.a1{animation:a1 .45s ease-out both}.a2{animation:a2 .55s cubic-bezier(.2,1.3,.4,1) both}.a3{animation:a3 .5s ease-out both}.a4{animation:a4 .5s ease-out both}
+@keyframes a0{from{opacity:0;transform:scale(.6)}}
+@keyframes a1{from{opacity:0;transform:translateX(-40px)}}
+@keyframes a2{from{opacity:0;transform:translateY(-46px) rotate(-6deg)}}
+@keyframes a3{from{opacity:0;transform:perspective(600px) rotateX(70deg)}}
+@keyframes a4{from{opacity:0;transform:scale(1.25) rotate(5deg)}}
+#gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(6px);text-align:center;padding:24px}
+#gate[hidden]{display:none}
+#gate h1{font-size:clamp(28px,5vw,46px);margin-bottom:6px}
+#gate p{color:var(--mute);max-width:560px;margin:0 auto 26px;font-size:16px}
+#go{width:min(62vw,260px);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;color:#fff;font:900 clamp(30px,6vw,46px) var(--round);letter-spacing:.06em;
+  background:radial-gradient(circle at 32% 26%,#FF8A93 0,#F23246 28%,var(--red) 60%,#B80F20 100%);
+  box-shadow:0 16px 0 var(--red-d),0 30px 44px rgba(140,10,25,.42),inset 0 -10px 22px rgba(0,0,0,.2),inset 0 8px 16px rgba(255,255,255,.3);transition:transform .08s,box-shadow .08s;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+#go:active,#go.down{transform:translateY(12px);box-shadow:0 4px 0 var(--red-d),0 10px 18px rgba(140,10,25,.4),inset 0 -6px 16px rgba(0,0,0,.25)}
+#go small{display:block;font:700 13px var(--round);letter-spacing:.12em;opacity:.9;margin-top:2px}
+#gate .fine{margin-top:34px;font-size:13.5px}
+@media (max-width:1180px){ .row2{grid-template-columns:1fr} #lam{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:6px 18px} #lam table{flex:1 1 220px} }
+@media (max-width:900px){
+  html,body{overflow-x:clip}
+  body{display:flex;flex-direction:column;overflow-y:auto;height:auto}
+  main{display:contents}
+  .top{order:1;padding:14px 14px 0;margin:0}
+  .banner{order:2;margin:10px 14px 0}
+  .row2{order:3;margin:12px 14px 0}
+  .counts{order:4;margin:12px 14px 0}
+  aside{order:5;height:auto;border-right:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:14px}
+  #flaglist{max-height:200px} #reader{max-height:420px}
+  .feed-head{order:6;margin:16px 14px 8px}
+  #feed{order:7;margin:0 14px 60px;grid-template-columns:1fr}
+  .ans{--tilt:0deg!important;transform:none}
+  pre{max-width:calc(100vw - 32px)}
+}
+@media (prefers-reduced-motion:reduce){ .ans,.flag.new{animation:none!important} .ans{transform:none} }
+
+.qa{font:13.5px/1.5 var(--round);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
+details.ag{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:6px;background:var(--card)}
+details.ag summary{cursor:pointer;font:600 12.5px var(--mono)}
+details.ag .tk{font-size:12.5px;color:var(--mute);margin:6px 0 4px}
+#lam .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#lam .pair .big{font-size:40px}
+#lam .pair small{display:block;font:700 12.5px var(--round);color:var(--mute)}
+.flag>span:nth-child(2){min-width:0}
+.flag .badge{min-width:58px}
+.ans .q{font-size:12.5px;color:var(--mute);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<aside aria-label="Swarm reader">
+  <div class="side-head">
+    <h2>🐝 Swarm reader</h2>
+    <p>Opens swarm answers that differ from the lone agent on the same question: saves and fumbles.</p>
+    <div class="chips" id="chips"></div>
+    <label class="follow"><input type="checkbox" id="follow" checked> Follow live: open each new one</label>
+  </div>
+  <div id="flaglist"></div>
+  <div id="reader"><div class="empty">Nothing yet. A <b>save</b> is a swarm that got a question right where the lone agent got it wrong. A <b>fumble</b> is the reverse.</div></div>
+</aside>
+<main>
+  <div class="top">
+    <h1>Swarm scaling, measured</h1>
+    <span class="pill sim" id="pill">DEMO</span>
+    <div class="status" id="status">Waiting for the button.</div>
+    <div class="meter"><div class="bar"><i id="meterbar"></i></div><small id="metertext"></small></div>
+    <button class="btn" id="stop" hidden>Stop</button>
+  </div>
+  <div class="banner" id="banner" hidden></div>
+  <div class="row2">
+    <section class="card" id="chartcard">
+      <div class="chart-head"><h2 id="charttitle">BrowseComp questions answered</h2><div class="legend" id="legend"></div></div>
+      <svg id="chart" viewBox="0 0 780 500" role="img" aria-label="Score against total tokens, by swarm size and effort"></svg>
+      <div class="note">Blue lines join one swarm size across thinking levels (duration scaling). Solid coloured lines join one thinking level across swarm sizes, as measured. Dashed lines are Ord's interpolation: the same tokens per agent as the lone agent, read off the blue lines. Hollow dots are still running and are not results yet. Bars are 95% intervals.</div>
+    </section>
+    <section class="card" id="lam"></section>
+  </div>
+  <div class="counts" id="counts"></div>
+  <div class="feed-head"><h2>Answers coming in</h2><small id="feedcount"></small></div>
+  <div id="feed"></div>
+</main>
+<div id="gate"><div>
+  <h1>Swarm scaling, measured</h1>
+  <p id="gatesub"></p>
+  <button id="go" aria-label="Start the run">START<small id="gosmall"></small></button>
+  <p class="fine" id="gatefine"></p>
+</div></div>
+
+<script>
+"use strict";
+const TOKEN = "__TOKEN__";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const KIND = {save:{label:"Save", cc:"--save", why:"The swarm answered correctly. The lone agent, at the same thinking level, did not."},
+  fumble:{label:"Fumble", cc:"--fumble", why:"The lone agent answered correctly. The swarm, at the same thinking level, did not."},
+  kept:{label:"Both right", cc:"--kept", why:"The swarm and the lone agent both answered correctly."},
+  miss:{label:"Both wrong", cc:"--miss", why:"Neither the swarm nor the lone agent answered correctly."},
+  solo:{label:"Solo", cc:"--solo", why:"One agent working alone."},
+  wait:{label:"Swarm", cc:"--kept", why:"The lone agent's answer for this question has not landed yet."},
+  none:{label:"No result", cc:"--miss", why:"A call failed, was cut off, or hit the budget. Left out of every score and retried on restart."}};
+const ECOL = {none:"--e0", low:"--e1", medium:"--e2", high:"--e3"}, ELAB = {none:"No thinking", low:"Low effort", medium:"Medium effort", high:"High effort"};
+const NCOL = {1:"--n1", 4:"--n4", 16:"--n16"};
+const ORD = [["BrowseComp",0.68],["SEC-Bench Pro",0.57],["Terminal-Bench",0.48]];
+const S = {mode:"demo", recs:[], efforts:["none","low","medium","high"], sizes:[1,4,16], cap:95, spent:0, gate_n:5, n:null, per_question_units:12,
+  model:"Haiku 5.5", started:false, running:false, stopped:false, filter:new Set(["save","fumble"]), selected:null, arrivals:[],
+  counts:{save:0,fumble:0,kept:0,miss:0,solo_ok:0,solo_no:0,none:0}, qs:new Map(), cells:new Map(), pair:new Map(), pending:[], lamAt:0, live_agents:0, index_ready:true};
+
+/* ---------------- confetti ---------------- */
+const cv = $("#confetti"), cx = cv.getContext("2d"); let parts = [], raf = 0;
+function fit(){ const d = devicePixelRatio || 1; cv.width = innerWidth * d; cv.height = innerHeight * d; cx.setTransform(d,0,0,d,0,0); }
+addEventListener("resize", fit); fit();
+function burst(x, y, n, dir = -Math.PI/2, spread = Math.PI*2, power = 13){
+  if (reduced) return;
+  for (let i = 0; i < n; i++){ const a = dir + (Math.random() - .5) * spread, p = power * (.35 + Math.random());
+    parts.push({x, y, vx:Math.cos(a)*p, vy:Math.sin(a)*p, r:Math.random()*6.28, vr:(Math.random()-.5)*.5, w:5+Math.random()*7, h:8+Math.random()*10,
+      c:`hsl(${Math.random()*360|0} 92% 58%)`, t:0, ttl:90+Math.random()*70, round:Math.random() < .3}); }
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+function tick(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  parts = parts.filter(p => p.t < p.ttl && p.y < innerHeight + 40);
+  for (const p of parts){ p.t++; p.vy += .3; p.vx *= .992; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.globalAlpha = Math.min(1, (p.ttl - p.t) / 25); cx.fillStyle = p.c;
+    if (p.round){ cx.beginPath(); cx.arc(0,0,p.w/2,0,6.28); cx.fill(); } else cx.fillRect(-p.w/2, -p.h/2 * Math.cos(p.t/6), p.w, p.h * Math.cos(p.t/6));
+    cx.restore(); }
+  raf = parts.length ? requestAnimationFrame(tick) : 0;
+}
+function party(){ const b = $("#go").getBoundingClientRect();
+  burst(b.left + b.width/2, b.top + b.height/2, 190, -Math.PI/2, Math.PI*2, 17);
+  setTimeout(() => { burst(0, innerHeight*.75, 110, -Math.PI/4, 1.0, 22); burst(innerWidth, innerHeight*.75, 110, -3*Math.PI/4, 1.0, 22); }, 160);
+  setTimeout(() => burst(innerWidth/2, -10, 120, Math.PI/2, 2.6, 9), 420); }
+
+/* ---------------- unique look per answer ---------------- */
+function hash(str){ let h = 2166136261; for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function stamp(h){
+  const hue = h % 360, hue2 = (hue + 40 + ((h >>> 13) % 140)) % 360, kind = (h >>> 9) % 6, rot = (h >>> 17) % 360;
+  const a = `hsl(${hue} 85% 55%)`, b = `hsl(${hue2} 85% 60%)`; let g = "";
+  if (kind === 0) for (let i = 0; i < 4; i++) g += `<circle cx="22" cy="22" r="${21 - i*5}" fill="${i % 2 ? b : a}"/>`;
+  if (kind === 1) for (let i = -3; i < 9; i++) g += `<rect x="${i*8}" y="-14" width="4" height="74" fill="${i % 2 ? b : a}" transform="rotate(${20 + rot % 50} 22 22)"/>`;
+  if (kind === 2) for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) g += `<circle cx="${6 + i*11}" cy="${6 + j*11}" r="${2 + ((h >>> (i + j*2)) & 3)}" fill="${(i + j) % 2 ? b : a}"/>`;
+  if (kind === 3) for (let i = 0; i < 6; i++) g += `<path d="M22 22 L50 8 L50 36 Z" fill="${i % 2 ? b : a}" transform="rotate(${i*60 + rot} 22 22)"/>`;
+  if (kind === 4) for (let i = 0; i < 6; i++) g += `<path d="M-2 ${4 + i*8} q11 -9 23 0 t23 0" fill="none" stroke="${i % 2 ? b : a}" stroke-width="4"/>`;
+  if (kind === 5) for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j + (h >>> 3)) % 2) g += `<rect x="${i*11}" y="${j*11}" width="11" height="11" fill="${(i*3 + j) % 2 ? b : a}"/>`;
+  return `<svg class="stamp" viewBox="0 0 44 44" aria-hidden="true"><defs><clipPath id="s${h}"><rect width="44" height="44" rx="${[6,22,13,2][(h >>> 21) % 4]}"/></clipPath></defs><g clip-path="url(#s${h})"><rect width="44" height="44" fill="hsl(${hue} 70% 90%)"/>${g}</g></svg>`;
+}
+const ktok = n => n >= 1e6 ? (n/1e6).toFixed(1) + "M" : n >= 1000 ? (n/1000).toFixed(n >= 10000 ? 0 : 1) + "k" : String(Math.round(n));
+const agents = n => n === 1 ? "1 agent" : n + " agents";
+const kindOf = r => r.kind || "wait";
+function resolve(r){
+  if (r.status !== "ok") return "none"; if (r.n === 1) return "solo";
+  const solo = (S.pair.get(r.qid + "|" + r.effort) || {})[1]; if (!solo || solo.status !== "ok") return null;
+  return r.correct ? (solo.correct ? "kept" : "save") : (solo.correct ? "fumble" : "miss");
+}
+function addCard(r){
+  const h = hash(r.id), el = document.createElement("button");
+  el.className = `ans r${(h >>> 4) % 4} a${h % 5}`; el.style.setProperty("--h", h % 360); el.style.setProperty("--tilt", (((h >>> 6) % 5) - 2) * .45 + "deg");
+  el.innerHTML = `<div class="row">${stamp(h)}<div><div class="lab">${r.status !== "ok" ? "⚠️ No result" : r.correct ? "✅ Correct" : "❌ Wrong"}</div><div class="sub">${agents(r.n)} · ${esc(ELAB[r.effort] || r.effort)} · ${ktok(r.out_tokens)} tok${r.n > 1 ? " · " + r.spawned + " spawned" : ""}</div></div></div><div class="q">${esc(r.question)}</div>`;
+  el.onclick = () => { $("#follow").checked = false; select(r); };
+  const feed = $("#feed"); feed.prepend(el); while (feed.children.length > 120) feed.lastChild.remove();
+}
+
+/* ---------------- reader ---------------- */
+const CHIPS = ["save","fumble","kept","miss","solo"];
+const chipCount = k => k === "solo" ? S.counts.solo_ok + S.counts.solo_no : S.counts[k];
+function renderChips(){ $("#chips").innerHTML = CHIPS.map(k => `<button class="chip" data-k="${k}" style="--cc:var(${KIND[k].cc})" aria-pressed="${S.filter.has(k)}"><i></i>${KIND[k].label} <b>${chipCount(k)}</b></button>`).join(""); }
+$("#chips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; const k = b.dataset.k; S.filter.has(k) ? S.filter.delete(k) : S.filter.add(k); renderChips(); rebuildFlags(); };
+function flagItem(r, fresh){
+  const k = kindOf(r), el = document.createElement("button"); el.className = "flag" + (fresh ? " new" : ""); el.dataset.id = r.id; el.style.setProperty("--cc", `var(${KIND[k].cc})`);
+  el.innerHTML = `<span class="badge">${KIND[k].label}</span><span><div class="t" style="font-family:var(--round)">${esc(r.question)}</div><div class="s">${agents(r.n)} · ${esc(ELAB[r.effort] || r.effort)}</div></span><span class="s">${ktok(r.out_tokens)}</span>`;
+  el.onclick = () => { $("#follow").checked = false; select(r); }; return el;
+}
+function rebuildFlags(){ const list = $("#flaglist"); list.innerHTML = ""; for (const r of S.recs.filter(r => S.filter.has(kindOf(r))).slice(-250).reverse()) list.append(flagItem(r, false)); markCurrent(); }
+function markCurrent(){ for (const el of $("#flaglist").children) el.setAttribute("aria-current", !!S.selected && el.dataset.id === S.selected.id); }
+function select(r){
+  S.selected = r; markCurrent(); const k = kindOf(r), sim = S.mode !== "live" ? ` · <b>${S.mode === "dry" ? "dry run" : "simulated"}</b>` : "";
+  const team = (r.agents || []).filter(a => a.path !== "/root");
+  $("#reader").innerHTML = `<div style="--cc:var(${KIND[k].cc})">
+    <div class="r-title"><span class="badge">${KIND[k].label}</span><h3>${r.status !== "ok" ? "No result" : r.correct ? "Correct" : "Wrong"} · ${agents(r.n)}</h3></div>
+    <div class="r-meta">${esc(ELAB[r.effort] || r.effort)} · ${ktok(r.out_tokens)} output tokens in total · ${r.turns} model calls${r.n > 1 ? " · " + r.spawned + " subagents spawned" : ""} · graded by ${r.graded_by === "model" ? "the grader model" : r.graded_by === "exact" ? "exact match" : "nothing"}${sim}</div>
+    <div class="r-why">${esc(KIND[k].why)}${r.error ? "<br>" + esc(r.error) : ""}</div>
+    <div class="sect">Question</div><div class="qa">${esc(r.question)}</div>
+    <div class="sect">Reference answer</div><div class="qa">${esc(r.gold)}</div>
+    <div class="sect">Its final answer</div><div class="qa">${r.answer ? esc(r.answer) : '<span class="none">no FINAL ANSWER line</span>'}</div>
+    ${team.length ? `<div class="sect">The team (${team.length} subagents)</div>` + team.map(a => `<details class="ag"><summary>${esc(a.path)} · ${esc(a.status)} · ${ktok(a.out_tokens)} tok</summary><div class="tk"><b>Task:</b> ${esc(a.task)}</div><div class="qa">${esc(a.report)}</div></details>`).join("") : ""}
+    <div class="sect">${r.n > 1 ? "Lead's" : "Its"} last thinking summary, as the API returned it</div><pre>${r.thinking && r.thinking.trim() ? esc(r.thinking) : '<span class="none">nothing returned</span>'}</pre>
+    <div class="sect">Full final message</div><pre>${esc(r.final)}</pre></div>`;
+  $("#reader").scrollTop = 0;
+}
+
+/* ---------------- numbers ---------------- */
+function wilson(k, n){ if (!n) return [0, 0]; const z = 1.96, p = k/n, d = 1 + z*z/n, c = p + z*z/(2*n), w = z*Math.sqrt(p*(1-p)/n + z*z/(4*n*n)); return [Math.max(0,(c-w)/d), Math.min(1,(c+w)/d)]; }
+function slope(groups){ let sxy = 0, sxx = 0; for (const pts of groups){ if (pts.length < 2) continue; const mx = pts.reduce((a,p) => a + p[0], 0) / pts.length, my = pts.reduce((a,p) => a + p[1], 0) / pts.length; for (const p of pts){ sxy += (p[0] - mx) * (p[1] - my); sxx += (p[0] - mx) ** 2; } } return sxx > 0 ? sxy / sxx : NaN; }
+function line(pts){ const n = pts.length, mx = pts.reduce((a,p) => a + p[0], 0) / n, my = pts.reduce((a,p) => a + p[1], 0) / n; let sxy = 0, sxx = 0; for (const p of pts){ sxy += (p[0]-mx)*(p[1]-my); sxx += (p[0]-mx)**2; } const b = sxx > 0 ? sxy / sxx : 0; return {a: my - b*mx, b}; }
+/* Ord's method: start at the lone agent, keep tokens per agent fixed, read the N-agent score off the N-agent curve. */
+function ordLines(cm){
+  const pt = (n, e) => { const c = cm.get(n + "|" + e); return c && c.cnt ? {x:c.tok / c.cnt, y:c.ok / c.cnt} : null; }, out = [];
+  for (const e of S.efforts){ const base = pt(1, e); if (!base) continue; const ln = [{n:1, x:base.x, y:base.y, extrap:false}];
+    for (const n of S.sizes.slice(1)){ const curve = S.efforts.map(f => pt(n, f)).filter(Boolean); if (curve.length < 2) break;
+      const f = line(curve.map(p => [Math.log10(p.x), p.y])), x = n * base.x, xs = curve.map(p => p.x);
+      ln.push({n, x, y:Math.max(0, Math.min(1, f.a + f.b * Math.log10(x))), extrap: x < Math.min(...xs) * .98 || x > Math.max(...xs) * 1.02}); }
+    out.push({effort:e, ln}); }
+  return out;
+}
+function stats(cm){
+  const pt = (n, e) => { const c = cm.get(n + "|" + e); return c && c.cnt ? [Math.log10(c.tok / c.cnt), c.ok / c.cnt] : null; };
+  const b = slope(S.sizes.map(n => S.efforts.map(e => pt(n, e)).filter(Boolean)));
+  const s = slope(S.efforts.map(e => S.sizes.map(n => pt(n, e)).filter(Boolean)));
+  const so = slope(ordLines(cm).map(o => o.ln.map(p => [Math.log10(p.x), p.y])));
+  const ok = b > 0.02;
+  return {b, s, so, lam: ok && isFinite(s) ? s / b : NaN, lamOrd: ok && isFinite(so) ? so / b : NaN};
+}
+function addToCells(r){
+  if (r.status !== "ok") return; const key = r.n + "|" + r.effort;
+  let c = S.cells.get(key); if (!c) S.cells.set(key, c = {n:r.n, effort:r.effort, ok:0, cnt:0, tok:0, sp:0});
+  c.ok += r.correct ? 1 : 0; c.cnt++; c.tok += r.out_tokens; c.sp += r.spawned || 0;
+  let t = S.qs.get(r.qid); if (!t) S.qs.set(r.qid, t = {}); const u = t[key] || (t[key] = [0, 0, 0]); u[0] += r.correct ? 1 : 0; u[1]++; u[2] += r.out_tokens;
+}
+function bootstrap(){
+  const ids = [...S.qs.keys()]; if (ids.length < 5) return null; const A = [], B = [];
+  for (let i = 0; i < 250; i++){ const m = new Map();
+    for (let j = 0; j < ids.length; j++){ const t = S.qs.get(ids[Math.random() * ids.length | 0]);
+      for (const key in t){ let c = m.get(key); if (!c) m.set(key, c = {ok:0, cnt:0, tok:0}); c.ok += t[key][0]; c.cnt += t[key][1]; c.tok += t[key][2]; } }
+    const f = stats(m); if (isFinite(f.lam)) A.push(f.lam); if (isFinite(f.lamOrd)) B.push(f.lamOrd); }
+  const ci = a => a.length < 120 ? null : (a.sort((x, y) => x - y), [a[Math.floor(a.length * .05)], a[Math.floor(a.length * .95)]]);
+  return {lam: ci(A), lamOrd: ci(B)};
+}
+function renderLambda(force){
+  const now = Date.now(); if (!force && now - S.lamAt < 4000) return; S.lamAt = now;
+  const f = stats(S.cells), ci = isFinite(f.lam) ? bootstrap() : null, done = S.started && !S.running && S.recs.length > 0;
+  const state = S.mode === "demo" ? "simulated: means nothing" : S.mode === "dry" ? "dry run: means nothing" : !S.started ? "not started" : done ? (S.stopped ? "stopped early: not a result" : "final") : "so far, not a result yet";
+  const num = v => isFinite(v) ? v.toFixed(2) : "—", rng = c => c ? `90% interval ${c[0].toFixed(2)} to ${c[1].toFixed(2)}` : "interval needs more questions";
+  const per = n => { let a = 0, k = 0; for (const e of S.efforts){ const c1 = S.cells.get("1|" + e), cn = S.cells.get(n + "|" + e); if (c1 && cn && c1.cnt && cn.cnt){ a += (cn.tok / cn.cnt / n) / (c1.tok / c1.cnt); k++; } } return k ? (a / k).toFixed(2) + "×" : "—"; };
+  const sp = n => { let a = 0, k = 0; for (const e of S.efforts){ const c = S.cells.get(n + "|" + e); if (c && c.cnt){ a += c.sp / c.cnt; k++; } } return k ? (a / k).toFixed(1) : "—"; };
+  $("#lam").innerHTML = `<div><div class="state" style="color:var(${done && !S.stopped && S.mode === "live" ? "--save" : "--e3"})">${state}</div>
+    <div class="pair"><div><small>λ measured</small><div class="big">${num(f.lam)}</div></div><div><small>λ by Ord's method</small><div class="big">${num(f.lamOrd)}</div></div></div>
+    <div class="ci">${isFinite(f.lam) ? "Measured: " + rng(ci && ci.lam) + ".<br>Ord's method: " + rng(ci && ci.lamOrd) + "." : S.recs.length ? "No upward duration slope to compare against yet." : "N agents do the work of one agent thinking N<sup>λ</sup> times as long."}</div></div>
+    <table><tr><td>Swarm slope, measured</td><td>${isFinite(f.s) ? (f.s * 100).toFixed(1) + " pts / 10×" : "—"}</td></tr>
+    <tr><td>Swarm slope, Ord's method</td><td>${isFinite(f.so) ? (f.so * 100).toFixed(1) + " pts / 10×" : "—"}</td></tr>
+    <tr><td>Duration slope</td><td>${isFinite(f.b) ? (f.b * 100).toFixed(1) + " pts / 10×" : "—"}</td></tr>
+    <tr><td>Tokens per agent vs solo, 4 agents</td><td>${per(4)}</td></tr><tr><td>Tokens per agent vs solo, 16 agents</td><td>${per(16)}</td></tr>
+    <tr><td>Subagents spawned, cap 3</td><td>${sp(4)}</td></tr><tr><td>Subagents spawned, cap 15</td><td>${sp(16)}</td></tr>
+    <tr><td colspan="2" style="color:var(--mute);padding-top:8px">Ord's estimates from OpenAI's charts</td></tr>
+    ${ORD.map(o => `<tr><td>${o[0]}</td><td>${o[1].toFixed(2)}</td></tr>`).join("")}</table>`;
+}
+
+/* ---------------- chart ---------------- */
+function renderChart(){
+  const W = 780, H = 500, L = 60, R = 110, T = 14, B = 52, pts = [];
+  for (const c of S.cells.values()) if (c.cnt) pts.push({...c, x:c.tok / c.cnt, y:c.ok / c.cnt});
+  const ord = ordLines(S.cells), allx = pts.map(p => p.x).concat(ord.flatMap(o => o.ln.map(p => p.x)));
+  const lo = Math.floor(Math.log10(Math.min(1000, ...allx))), hiD = Math.max(lo + 2, Math.ceil(Math.log10(Math.max(100000, ...allx))));
+  const X = v => L + (Math.log10(v) - lo) / (hiD - lo) * (W - L - R), Y = v => H - B - v * (H - T - B);
+  const done = c => (S.started && !S.running && !S.stopped) || (S.n && c.cnt >= S.n);
+  let s = "";
+  for (let d = lo; d < hiD; d++) for (let m = 2; m <= 9; m++) s += `<line x1="${X(m * 10 ** d)}" x2="${X(m * 10 ** d)}" y1="${T}" y2="${H-B}" stroke="var(--grid2)"/>`;
+  for (let d = lo; d <= hiD; d++) s += `<line x1="${X(10 ** d)}" x2="${X(10 ** d)}" y1="${T}" y2="${H-B}" stroke="var(--grid)"/><text x="${X(10 ** d)}" y="${H-B+18}" text-anchor="middle">${(10 ** d).toLocaleString("en-US")}</text>`;
+  for (let i = 0; i <= 10; i++) s += `<line x1="${L}" x2="${W-R}" y1="${Y(i/10)}" y2="${Y(i/10)}" stroke="var(--grid)"/><text x="${L-8}" y="${Y(i/10)+4}" text-anchor="end">${i*10}%</text>`;
+  s += `<line class="ax" x1="${L}" x2="${L}" y1="${T}" y2="${H-B}"/><line class="ax" x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}"/>`;
+  s += `<text x="${(L+W-R)/2}" y="${H-10}" text-anchor="middle" style="font-size:13px;fill:var(--ink)">Total output tokens per question, all agents (log scale)</text>`;
+  s += `<text transform="translate(16 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle" style="font-size:13px;fill:var(--ink)">Score</text>`;
+  if (S.mode !== "live") s += `<text class="wm" x="${(L+W-R)/2}" y="${(T+H-B)/2+20}" text-anchor="middle">${S.mode === "dry" ? "DRY RUN" : "SIMULATED"}</text>`;
+  const get = (n, e) => pts.find(p => p.n === n && p.effort === e);
+  const label = (ln, text, col, dy) => { if (ln.length < 2) return ""; const a = ln[0], b = ln[ln.length - 1], ang = Math.atan2(Y(b.y) - Y(a.y), X(b.x) - X(a.x)) * 180 / Math.PI;
+    return `<text transform="translate(${(X(a.x) + X(b.x)) / 2} ${(Y(a.y) + Y(b.y)) / 2}) rotate(${ang}) translate(0 ${dy})" text-anchor="middle" style="fill:${col};font-size:11.5px;letter-spacing:.14em;font-weight:700">${text}</text>`; };
+  for (const n of S.sizes){ const ln = S.efforts.map(e => get(n, e)).filter(Boolean), col = `var(${NCOL[n]})`;
+    if (ln.length > 1) s += `<polyline fill="none" stroke="${col}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" points="${ln.map(p => X(p.x) + "," + Y(p.y)).join(" ")}"/>`;
+    if (n === 1) s += label(ln, "DURATION SCALING", col, -12); }
+  for (const o of ord){ const col = `var(${ECOL[o.effort]})`; if (o.ln.length < 2) continue;
+    s += `<polyline fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="6 5" opacity=".85" points="${o.ln.map(p => X(p.x) + "," + Y(p.y)).join(" ")}"/>`;
+    for (const p of o.ln.slice(1)) s += `<rect x="${X(p.x) - 4.5}" y="${Y(p.y) - 4.5}" width="9" height="9" transform="rotate(45 ${X(p.x)} ${Y(p.y)})" fill="${p.extrap ? "var(--card)" : col}" stroke="${col}" stroke-width="1.8"><title>Ord's method · ${ELAB[o.effort]} · ${agents(p.n)}: ${(100 * p.y).toFixed(1)}% at ${Math.round(p.x).toLocaleString("en-US")} tokens${p.extrap ? ". Outside the measured range of that curve: an extrapolation." : ""}</title></rect>`; }
+  S.efforts.forEach((e, i) => { const ln = S.sizes.map(n => get(n, e)).filter(Boolean), col = `var(${ECOL[e]})`;
+    if (ln.length > 1) s += `<polyline fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${ln.map(p => X(p.x) + "," + Y(p.y)).join(" ")}"/>`;
+    if (i === 0) s += label(ln, "SWARM SCALING", col, 18);
+    if (ln.length){ const p = ln[ln.length - 1]; s += `<text x="${X(p.x) + 12}" y="${Y(p.y) + 4}" style="fill:${col};font-weight:800;font-size:12.5px">${ELAB[e]}</text>`; } });
+  for (const p of pts){ const [l, h] = wilson(p.ok, p.cnt), col = `var(${ECOL[p.effort]})`, ring = `var(${NCOL[p.n]})`, d = done(p);
+    s += `<line x1="${X(p.x)}" x2="${X(p.x)}" y1="${Y(h)}" y2="${Y(l)}" stroke="${ring}" stroke-width="1.3" opacity=".4"/>`;
+    s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="7.5" fill="${d ? col : "var(--card)"}" stroke="${d ? ring : col}" stroke-width="2.6"><title>${agents(p.n)} · ${ELAB[p.effort]}: ${p.ok} of ${p.cnt} correct (${(100 * p.y).toFixed(1)}%), 95% interval ${Math.round(l*100)} to ${Math.round(h*100)}%. Mean ${Math.round(p.x).toLocaleString("en-US")} output tokens. ${d ? "Complete." : "Still running: not a result yet."}</title></circle>`; }
+  $("#chart").innerHTML = s;
+  $("#legend").innerHTML = S.sizes.map(n => `<span><i style="background:var(${NCOL[n]})"></i>${agents(n)}</span>`).join("")
+    + S.efforts.map(e => `<span><i style="background:var(${ECOL[e]});border-radius:3px"></i>${ELAB[e]}</span>`).join("") + `<span>┄ ◆ Ord's interpolation</span>`;
+  $("#charttitle").textContent = `BrowseComp questions answered · ${S.model}`;
+}
+
+/* ---------------- top ---------------- */
+function renderTop(){
+  const done = S.recs.length, planned = S.n ? S.n * S.per_question_units : null, now = Date.now();
+  S.arrivals = S.arrivals.filter(t => now - t < 300000); const rate = S.arrivals.length / Math.max(20, Math.min(300, (now - (S.t0 || now)) / 1000));
+  let ln = "Waiting for the button.";
+  if (S.started){ const state = S.running ? (S.stopped ? "Stopping" : "Running") : (S.stopped ? "Stopped" : "Finished");
+    const pct = planned ? Math.min(100, Math.round(100 * done / planned)) + "% done" : `sizing the run on its first ${S.gate_n} questions`;
+    const eta = S.running && planned && rate > 0 ? " · about " + Math.max(1, Math.round((planned - done) / rate / 60)) + " min left" : "";
+    ln = `<b>${state}</b> · ${done.toLocaleString("en-US")}${planned ? " of " + planned.toLocaleString("en-US") : ""} answers · ${pct}${eta}${S.n ? " · " + S.n + " questions" : ""}${S.running ? " · " + S.live_agents + " agents working" : ""}`; }
+  $("#status").innerHTML = ln;
+  const pill = $("#pill"); pill.textContent = S.mode === "live" ? "LIVE" : S.mode === "dry" ? "DRY RUN" : "DEMO"; pill.className = "pill " + (S.mode === "live" ? "live" : "sim");
+  if (S.mode === "live"){ $("#meterbar").style.width = Math.min(100, 100 * S.spent / S.cap) + "%"; $("#metertext").textContent = `$${S.spent.toFixed(2)} of $${S.cap} cap`; }
+  else { $("#meterbar").style.width = "0%"; $("#metertext").textContent = "$0.00 spent · no API calls"; }
+  $("#stop").hidden = !(S.mode !== "demo" && S.running && !S.stopped);
+  const ban = $("#banner");
+  if (S.mode === "demo"){ ban.hidden = false; ban.innerHTML = "<b>Demo.</b> Every number, answer and line here is simulated. No model was called. Start <span class='mono'>browse.py</span> for the real run."; }
+  else if (S.mode === "dry"){ ban.hidden = false; ban.innerHTML = "<b>Dry run.</b> A fake model produced these answers. The search tools, team engine and this page are real. No API calls, $0."; }
+  else ban.hidden = true;
+  const c = S.counts;
+  $("#counts").innerHTML = [["save","Saves",c.save],["fumble","Fumbles",c.fumble],["kept","Both right",c.kept],["miss","Both wrong",c.miss],["solo","Solo correct",c.solo_ok],["miss","Solo wrong",c.solo_no]].concat(c.none ? [["none","Failed, left out",c.none]] : [])
+    .map(x => `<div class="count" style="--cc:var(${KIND[x[0]].cc})"><b>${x[2].toLocaleString("en-US")}</b><span>${x[1]}</span></div>`).join("");
+  $("#feedcount").textContent = done ? `${done.toLocaleString("en-US")} so far, newest first` : "";
+}
+
+/* ---------------- data in ---------------- */
+function settle(r, fresh){
+  const k = r.kind; if (k === "solo") r.correct ? S.counts.solo_ok++ : S.counts.solo_no++; else S.counts[k]++;
+  if (S.filter.has(k)){ $("#flaglist").prepend(flagItem(r, fresh)); if (fresh && k === "save"){ const b = $("#lam").getBoundingClientRect(); burst(b.left + b.width / 2, b.top + 30, 28, -Math.PI/2, 2.2, 9); } return r; }
+  return null;
+}
+function ingest(recs, fresh){
+  let newest = null;
+  for (const r of recs){ S.recs.push(r); addToCells(r); if (fresh) S.arrivals.push(Date.now());
+    const key = r.qid + "|" + r.effort; let p = S.pair.get(key); if (!p) S.pair.set(key, p = {}); p[r.n] = r;
+    r.kind = resolve(r); if (r.kind) newest = settle(r, fresh) || newest; else S.pending.push(r);
+    if (r.n === 1){ const still = []; for (const w of S.pending){ if (w.qid === r.qid && w.effort === r.effort){ w.kind = resolve(w); if (w.kind){ newest = settle(w, fresh) || newest; continue; } } still.push(w); } S.pending = still; }
+    addCard(r); }
+  while ($("#flaglist").children.length > 250) $("#flaglist").lastChild.remove();
+  if (newest && ($("#follow").checked || !S.selected)) select(newest);
+  renderChips(); renderChart(); renderTop(); renderLambda(false);
+}
+async function poll(){
+  try { const r = await fetch("state?since=" + S.recs.length, {cache:"no-store"}); if (!r.ok) throw 0; const d = await r.json(), first = !S.booted, was = S.running;
+    Object.assign(S, {mode:d.mode, efforts:d.efforts, sizes:d.sizes, cap:d.cap, spent:d.spent, gate_n:d.gate_n, n:d.n, per_question_units:d.per_question_units,
+      model:d.model, started:d.started || d.total > 0, running:d.running, stopped:d.stopped, live_agents:d.live_agents, index_ready:d.index_ready});
+    if (d.records.length) ingest(d.records, !first); else { renderChart(); renderTop(); renderLambda(was && !d.running); }
+    if (was && !d.running && !d.stopped && S.booted){ renderLambda(true); party(); }
+    return d; } catch (e) { return null; }
+}
+async function post(path){ return fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({token:TOKEN})}); }
+
+/* ---------------- demo (no server): simulated stream ---------------- */
+function demoRun(){
+  const Q = {none:.2, low:.32, medium:.44, high:.55}, TOK = {none:900, low:2600, medium:7000, high:16000}, queue = [];
+  S.n = 24;
+  for (let t = 0; t < 24; t++){ const hard = Math.random(); for (const e of S.efforts){ const p = Math.min(.97, Math.max(.02, Q[e] + (.5 - hard) * 1.3));
+    for (const n of S.sizes){ const used = n === 1 ? 0 : Math.max(1, Math.round((n - 1) * (.5 + Math.random() * .4))), pe = 1 - Math.pow(1 - p, Math.pow(used + 1, .45)), ok = Math.random() < pe;
+      const team = [...Array(used)].map((_, i) => ({path:"/root/s" + (i + 1), status:"done", task:"[simulated] Check clue " + (i + 1) + ".", report:"[simulated] Found a candidate in document 4821.", out_tokens:Math.round(TOK[e] * (.4 + Math.random() * .5)), turns:6}));
+      queue.push({id:`${t}|${e}|${n}`, qid:"sim" + t, effort:e, n, status:"ok", correct:ok, graded_by:"exact", answer: ok ? "[simulated] right answer" : "[simulated] wrong answer", final:"[simulated] Explanation.\nFINAL ANSWER: ...",
+        thinking: e === "none" ? "" : "[simulated] Two clues point to the same person. Checking the dates.", question:`[simulated question ${t + 1}] Which person matches all of these clues?`, gold:"[simulated] right answer",
+        out_tokens: Math.round(TOK[e] * (.7 + Math.random() * .6) * (n === 1 ? 1 : .6)) + team.reduce((a, x) => a + x.out_tokens, 0), spawned:used, turns:8 + used * 6, agents:[{path:"/root", status:"done", task:"", report:"", out_tokens:0, turns:8}].concat(team)}); } } }
+  for (let i = 0; i < queue.length; i += 12){ const seg = queue.slice(i, i + 12).sort(() => Math.random() - .5); queue.splice(i, seg.length, ...seg); }
+  S.running = true; let i = 0;
+  (function next(){ if (i >= queue.length){ S.running = false; S.live_agents = 0; renderChart(); renderTop(); renderLambda(true); party(); return; }
+    const k = 1 + (Math.random() * 3 | 0); S.live_agents = 20 + (Math.random() * 40 | 0); ingest(queue.slice(i, i + k), true); i += k; setTimeout(next, 220 + Math.random() * 260); })();
+}
+
+/* ---------------- start ---------------- */
+function setGate(){
+  const resume = S.recs.length > 0; $("#go").firstChild.textContent = resume ? "RESUME" : "START";
+  if (S.mode === "live"){ $("#gosmall").textContent = "REAL RUN";
+    $("#gatesub").textContent = `${S.model} on BrowseComp. Swarms of 1, 4 and 16 agents with search tools. Four thinking levels.`;
+    $("#gatefine").innerHTML = (S.index_ready ? "" : "<b>The search index is not built yet.</b> Run <span class='mono'>python bcp_index.py</span> first. ") + `Pressing this spends real API credit, up to a hard cap of <b>$${S.cap}</b>.` + (resume ? ` Already spent: $${S.spent.toFixed(2)}.` : ""); }
+  else if (S.mode === "dry"){ $("#gosmall").textContent = "DRY RUN · $0"; $("#gatesub").textContent = "Rehearsal. A fake model answers, the real tools and team engine run, nothing is sent to the API."; $("#gatefine").textContent = "No money is spent in a dry run."; }
+  else { $("#gosmall").textContent = "DEMO"; $("#gatesub").textContent = "This is the look of the live view. The data in this demo is simulated.";
+    $("#gatefine").innerHTML = "For the real thing, start <span class='mono'>browse.py</span> and open the address it prints."; }
+}
+$("#go").onclick = async () => { $("#go").classList.add("down"); party();
+  if (S.mode === "demo"){ S.started = true; S.t0 = Date.now(); setTimeout(demoRun, 500); }
+  else { const r = await post("start"); if (!r.ok){ alert(r.status === 409 ? "The search index is not built yet. Run bcp_index.py first." : "The runner refused to start. Reload the page and try again."); $("#go").classList.remove("down"); return; } S.started = true; S.t0 = Date.now(); }
+  setTimeout(() => { $("#gate").hidden = true; renderTop(); }, 650); };
+$("#stop").onclick = async () => { if (confirm("Stop the run? Calls already in flight will finish and be billed. No new calls will start.")){ await post("stop"); poll(); } };
+
+(async function boot(){
+  renderChips();
+  if (location.protocol.startsWith("http")){ let d = await poll(); while (d && S.recs.length < d.total) d = await poll(); }
+  S.booted = true; S.t0 = Date.now();
+  setGate(); renderChart(); renderTop(); renderLambda(true); rebuildFlags();
+  if (S.mode !== "demo" && S.running) $("#gate").hidden = true;
+  if (location.protocol.startsWith("http") && S.mode !== "demo") setInterval(poll, 1000);
+})();
+</script>
+</body>
+</html>
